@@ -111,6 +111,9 @@ input[type=text]:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
 .setg label{display:grid;gap:4px;font-size:15px}.setg b{color:var(--amb);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
 @media(max-width:760px){.tres{grid-template-columns:minmax(0,1fr)}}
+.padf{outline:3px solid var(--amb)!important;outline-offset:3px;box-shadow:0 0 0 6px rgba(255,194,61,.25)!important}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:#0b0c10;border:1px solid var(--amb);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:15px;max-width:calc(100vw - 24px);box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.padhelp{display:none;margin:-6px 0 14px;color:var(--mut);font-size:14px;line-height:1.7}.padhelp.on{display:block}
 .sp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){header h1{font-size:24px}nav{margin-left:0;width:100%}nav{gap:4px}nav button{flex:1;padding:8px 2px;font-size:14px}.stage{height:clamp(330px,80vw,520px)}.touch button{min-width:54px;min-height:54px;font-size:15px}.touch button.big{min-width:66px;min-height:80px}}
@@ -146,8 +149,10 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
       <button id="restart" disabled>Restart závodu (R)</button>
       <button id="tchBtn">Dotykové ovládání</button>
     </div>
-    <p class="keys"><kbd>W</kbd>/<kbd>↑</kbd> plyn · <kbd>S</kbd>/<kbd>↓</kbd> brzda · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> řízení · <kbd>Mezerník</kbd> pustit spojku (start) · <kbd>E</kbd>/<kbd>Shift</kbd> řadit nahoru · <kbd>Q</kbd>/<kbd>Ctrl</kbd> dolů · <kbd>N</kbd> nitro · <kbd>C</kbd> kamera · <kbd>M</kbd> zvuk. Funguje i herní ovladač: RT plyn, LT brzda, páčka řízení, A start, RB/LB řazení, Y nitro.<br>
+    <p class="keys"><kbd>W</kbd>/<kbd>↑</kbd> plyn · <kbd>S</kbd>/<kbd>↓</kbd> brzda · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> řízení · <kbd>Mezerník</kbd> pustit spojku (start) · <kbd>E</kbd>/<kbd>Shift</kbd> řadit nahoru · <kbd>Q</kbd>/<kbd>Ctrl</kbd> dolů · <kbd>N</kbd> nitro · <kbd>C</kbd> kamera · <kbd>M</kbd> zvuk. Hraje se i na herním ovladači (Xbox, PlayStation i další).<br>
     Před startem udělej burnout: drž plyn a zahřej pneumatiky do zelené, pak mezerníkem přistav auto na start. Studené i přehřáté gumy drží hůř. Při stromečku drž plyn a nastav otáčky (launch control nastavíš v garáži). Na zelenou pusť spojku mezerníkem. Moc otáček protočí kola, málo otáček motor utlumí. Plyn dávkuj, ať kola neprokluzují. Drž se ve svém pruhu: přejetí středové čáry znamená diskvalifikaci.</p>
+    <p class="padhelp" id="padhelp"><b style="color:var(--amb)">Ovladač:</b> <kbd>RT</kbd> plyn · <kbd>LT</kbd> brzda · <kbd>levá páčka</kbd> řízení · <kbd>A</kbd> burnout → přistavit → start · <kbd>RB</kbd>/<kbd>X</kbd> řadit nahoru · <kbd>LB</kbd> dolů · <kbd>Y</kbd> nitro · <kbd>View</kbd> kamera · <kbd>Menu</kbd> restart.<br>
+    V menu: <kbd>D-pad</kbd>/<kbd>páčka</kbd> pohyb · <kbd>A</kbd> potvrdit · <kbd>B</kbd> zpět na závod · <kbd>LB</kbd>/<kbd>RB</kbd> přepnout záložku · <kbd>Menu</kbd> vyzvat dalšího soupeře.</p>
     <div class="opts" id="opts"></div>
     <div id="result"></div>
     <div class="two">
@@ -596,7 +601,7 @@ function renderMap(){const C=city(),home=S.city===HOME,busy=(race&&race.phase!==
   else if(!open)act=`<span class="lock">Potřebuješ reputaci ${D.rep} (máš ${S.rep})</span>`;
   else if(T.err)act=`<span class="lock">${T.err}</span>`;
   else act=`<button class="pri" data-go="${D.id}" ${busy||S.money<T.cost?'disabled':''}>Jet · ${fmt(T.cost)}</button>`;
-  return `<div class="card ${here?'here':''} ${D.id===S.mapSel?'hl':''}" data-city="${D.id}"><h3>${S.troph[D.id]?'★ ':''}${D.n}<span class="cc">${D.cc.toUpperCase()}</span></h3>
+  return `<div class="card ${here?'here':''} ${D.id===S.mapSel?'hl':''}" data-city="${D.id}" tabindex="0"><h3>${S.troph[D.id]?'★ ':''}${D.n}<span class="cc">${D.cc.toUpperCase()}</span></h3>
    <div class="sub">${D.country} · ${REG[D.reg]}</div>
    <div class="kv"><span>Liga</span><span>${Math.min(pr,4)}/4</span><span>Odměny</span><span>×${D.mul}</span><span>Startovné</span><span>${D.fee?fmt(D.fee):'zdarma'}</span>
    ${T&&T.v?`<span>Cesta</span><span>${Math.round(T.km).toLocaleString('cs-CZ')} km</span><span>Doprava</span><span>${T.v.n}</span>`:''}</div>
@@ -1019,12 +1024,12 @@ function startRace(o){if(trip||!S.team)return;if(o.fee){if(S.money<o.fee)return;
  $('#restart').disabled=false;$('#stage').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function abort(){race=null;if(G3){G3.setCars(myStats());G3.setTree([])}}
 function say(t,c){if(race)race.msg={t,c,at:race.t}}
-function shiftFx(p){if(p.st.tb>0||p.st.type==='super')psst(.18);else blip(90,.08,.15,'square');if(Math.random()<.5)psst(.12,300,.12)}
+function shiftFx(p){rumble(90,.35,.15);if(p.st.tb>0||p.st.type==='super')psst(.18);else blip(90,.08,.15,'square');if(Math.random()<.5)psst(.12,300,.12)}
 function doLaunch(){audioInit();if(!race||race.phase==='end'||race.p.launched)return;const p=race.p;
- if(race.phase==='burn'){race.phase='stage';race.aiBurn=false;p.vw=0;p.slip=0;say('Přistavuješ ke startu','#ffc23d');return}
+ if(race.phase==='burn'){race.phase='stage';rumble(90,.1,.3);race.aiBurn=false;p.vw=0;p.slip=0;say('Přistavuješ ke startu','#ffc23d');return}
  if(race.phase==='stage')return;
  if(race.t<race.green){race.p.dq='Předčasný start';race.foul=true;say('Předčasný start!','#ff3d2e');blip(220,.5,.3,'square');finish();return}
- launchP(p);race.launchT=p.tT;p.react=race.t-race.green;say('Reakce '+p.react.toFixed(3)+' s',p.react<.2?'#3ddc6b':'#ffc23d')}
+ launchP(p);rumble(240,.8,.5);race.launchT=p.tT;p.react=race.t-race.green;say('Reakce '+p.react.toFixed(3)+' s',p.react<.2?'#3ddc6b':'#ffc23d')}
 function doShift(dir){audioInit();if(!race||race.phase==='end'||race.opt.auto&&dir>0)return;const q=shiftP(race.p,dir,false);
  if(q){(race.shq=race.shq||[]).push(q);if(dir>0)shiftFx(race.p);say(q,q==='Perfektní!'?'#3ddc6b':q==='Dobře'||q==='Podřazeno'?'#ffc23d':'#ff3d2e')}}
 function doNitro(){if(race&&race.phase!=='end'&&race.p.st.nl&&race.p.nitroT>0&&!race.p.nitroOn&&race.p.launched){race.p.nitroOn=true;say('NITRO!','#7fb0ff');psst(.25)}}
@@ -1048,12 +1053,56 @@ let touchOn=matchMedia('(pointer: coarse)').matches;const setTouch=()=>{$('#touc
 $('#tchBtn').onclick=()=>{touchOn=!touchOn;setTouch()};
 $('#fs').onclick=()=>{const st=$('#stage');try{const r=document.fullscreenElement?document.exitFullscreen():st.requestFullscreen?st.requestFullscreen():null;if(r&&r.catch)r.catch(()=>{})}catch(e){}};
 $('#cam').onclick=()=>G3&&G3.cycleCam();$('#stage').addEventListener('click',()=>{if(trip)trip.t=trip.dur});$('#restart').onclick=()=>lastRace&&startRace(lastRace);
-function pollPad(){let pads=[];try{pads=navigator.getGamepads?navigator.getGamepads():[]}catch(e){}const gp=pads&&[...pads].find(Boolean);if(!gp)return null;
- const b=i=>gp.buttons[i]?(gp.buttons[i].value||(gp.buttons[i].pressed?1:0)):0,edge=i=>{const v=b(i)>.5,was=GP.prev[i];GP.prev[i]=v;return v&&!was};
- if(edge(0))doLaunch();if(edge(5)||edge(2))doShift(1);if(edge(4))doShift(-1);if(edge(3))doNitro();if(edge(8)&&G3)G3.cycleCam();
- const ax=gp.axes[0]||0;return{thr:b(7),brk:b(6),steer:Math.abs(ax)>.08?-ax:0}}
+/* ================= OVLADAČ ================= */
+const PAD={on:false,gp:null,thr:0,brk:0,steer:0,prev:[],navT:0,navDir:'',rumT:0,key:null};
+function rumble(ms,st,wk){const gp=PAD.gp;try{if(gp&&gp.vibrationActuator)gp.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:st,weakMagnitude:wk})}catch(e){}}
+function toast(t,ms=4000){let d=$('#toast');if(!d){d=document.createElement('div');d.id='toast';d.setAttribute('role','status');document.body.appendChild(d)}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,ms)}
+addEventListener('gamepadconnected',e=>{toast('Ovladač připojen: '+(e.gamepad.id||'').replace(/\(.*?\)/g,'').trim().slice(0,40)+' · A potvrdit, B zpět, LB/RB záložky');$('#padhelp').classList.add('on')});
+addEventListener('gamepaddisconnected',()=>toast('Ovladač odpojen'));
+const TABS=['race','map','team','garage','shop'];
+const padKey=el=>el?el.tagName+'|'+(el.id||'')+'|'+[...el.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+'='+a.value).join(','):'';
+function padItems(){const dlg=!$('#teamDlg').hidden?$('#teamDlg'):null,root=dlg||document;
+ return [...root.querySelectorAll('button:not(:disabled),input:not(:disabled),[data-city]')].filter(el=>{if(!dlg&&el.closest('#teamDlg,#touch'))return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&el.offsetParent!==null})}
+function padFocus(el){if(!el)return;document.querySelectorAll('.padf').forEach(e=>e.classList.remove('padf'));try{el.focus({preventScroll:true})}catch(e){}el.classList.add('padf');PAD.key=padKey(el);
+ const r=el.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-10)el.scrollIntoView({block:'center',behavior:'smooth'})}
+function padCur(){const a=document.activeElement;if(a&&a!==document.body&&document.contains(a)&&padItems().includes(a))return a;
+ if(PAD.key){const m=padItems().find(e=>padKey(e)===PAD.key);if(m){padFocus(m);return m}}return null}
+function padDefault(){const pref=['#tdOk','#again','#goL','#goQ'];for(const q of pref){const e=$(q);if(e&&!e.disabled&&padItems().includes(e))return e}
+ const sec=$('#tab-'+tab);return padItems().find(e=>sec&&sec.contains(e))||padItems()[0]}
+function padMove(dir){const cur=padCur();if(!cur){padFocus(padDefault());return}
+ if(cur.type==='range'&&(dir==='l'||dir==='r')){const st=+cur.step||1;cur.value=clamp(+cur.value+(dir==='r'?st:-st),+cur.min,+cur.max);cur.dispatchEvent(new Event('input'));return}
+ const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+ for(const el of padItems()){if(el===cur)continue;const b=el.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2,dx=bx-ax,dy=by-ay;
+  let pri,sec;if(dir==='r'){pri=dx;sec=dy}else if(dir==='l'){pri=-dx;sec=dy}else if(dir==='d'){pri=dy;sec=dx}else{pri=-dy;sec=dx}
+  if(pri<=4||Math.abs(sec)>pri*2.2+40)continue;const sc=pri+Math.abs(sec)*2.2;if(sc<bs){bs=sc;best=el}}
+ if(best)padFocus(best)}
+function padActivate(){const cur=padCur();if(!cur){padFocus(padDefault());return}if(cur.type==='range'||cur.type==='text'){cur.focus();return}
+ cur.click();setTimeout(()=>{if(!padCur())padFocus(padDefault())},60)}
+function padTab(d){const i=(TABS.indexOf(tab)+d+TABS.length)%TABS.length;show(TABS[i]);setTimeout(()=>padFocus(padDefault()),30)}
+function padTick(now){let pads=[];try{pads=navigator.getGamepads?navigator.getGamepads():[]}catch(e){}const gp=pads&&[...pads].find(p=>p&&p.connected!==false);
+ if(!gp){PAD.on=false;PAD.gp=null;PAD.thr=PAD.brk=PAD.steer=0;return}
+ if(!PAD.on){PAD.on=true;$('#padhelp').classList.add('on')}PAD.gp=gp;
+ const b=i=>gp.buttons[i]?(gp.buttons[i].value||(gp.buttons[i].pressed?1:0)):0,edge=i=>{const v=b(i)>.5,was=PAD.prev[i];PAD.prev[i]=v;return v&&!was};
+ const E={};for(let i=0;i<17;i++)E[i]=edge(i);if(Object.values(E).some(Boolean))audioInit();
+ const ax=gp.axes[0]||0,ay=gp.axes[1]||0;PAD.thr=b(7);PAD.brk=b(6);PAD.steer=Math.abs(ax)>.08?-ax:0;
+ const racing=race&&race.phase!=='end'&&tab==='race'&&$('#teamDlg').hidden;
+ if(trip){if(E[0]||E[9]||E[1])trip.t=trip.dur;return}
+ if(racing){if(E[0])doLaunch();if(E[5]||E[2])doShift(1);if(E[4])doShift(-1);if(E[3])doNitro();if(E[8]&&G3)G3.cycleCam();if(E[9]&&lastRace)startRace(lastRace);
+  const p=race.p;if(now-PAD.rumT>110){const sl=race.phase==='burn'?p.slip*.5:p.launched&&!p.done?clamp(Math.max(p.slip-.12,0)*1.6,0,1):0;
+   if(sl>.05||p.nitroOn){PAD.rumT=now;rumble(130,sl*.6,Math.max(sl*.4,p.nitroOn?.35:0))}}
+  return}
+ // menu
+ let dir='';if(b(12)>.5||ay<-.55)dir='u';else if(b(13)>.5||ay>.55)dir='d';else if(b(14)>.5||ax<-.55)dir='l';else if(b(15)>.5||ax>.55)dir='r';
+ if(dir){if(dir!==PAD.navDir){padMove(dir);PAD.navT=now+400}else if(now>PAD.navT){padMove(dir);PAD.navT=now+120}}PAD.navDir=dir;
+ if(E[0])padActivate();
+ if(!$('#teamDlg').hidden)return;
+ if(E[1]){if(tab!=='race'){show('race');setTimeout(()=>padFocus(padDefault()),30)}else padFocus(padDefault())}
+ if(E[4])padTab(-1);if(E[5])padTab(1);
+ if(E[9]){if(tab!=='race')show('race');const g=$('#again')||$('#goL');if(g&&!g.disabled)g.click();else{const l=$('#goL');if(l&&!l.disabled)l.click()}}
+ if(E[2]&&tab==='race'){const rp=$('#rep');if(rp)rp.click()}
+ if(E[8]&&G3)G3.cycleCam()}
 function update(dt){if(!race)return;const r=race,p=r.p,ai=r.ai,D=r.dist;r.t+=dt;
- const pad=pollPad();let thrT=IN.gas,brT=IN.brk,stT=IN.l-IN.r;if(pad&&(pad.thr||pad.brk||pad.steer)){thrT=Math.max(thrT,pad.thr);brT=Math.max(brT,pad.brk);if(pad.steer)stT=pad.steer}
+ const pad=PAD.on?PAD:null;let thrT=IN.gas,brT=IN.brk,stT=IN.l-IN.r;if(pad&&(pad.thr||pad.brk||pad.steer)){thrT=Math.max(thrT,pad.thr);brT=Math.max(brT,pad.brk);if(pad.steer)stT=pad.steer}
  const ended=r.phase==='end';if(ended){thrT=0;brT=p.vx>1?.55:0;stT=0}
  if(p.X>D+300)brT=1;
  r.inp.thr+=clamp(thrT-r.inp.thr,-dt*9,dt*(pad&&pad.thr?30:6.5));r.inp.brk=brT;r.inp.steer=stT;
@@ -1076,7 +1125,7 @@ function update(dt){if(!race)return;const r=race,p=r.p,ai=r.ai,D=r.dist;r.t+=dt;
  if(p.popT>0)p.popT-=dt;
  if(p.launched&&!p.done&&!ended){const lt=p.t-p.react;if(lt<1.5){r.slipSum=(r.slipSum||0)+Math.max(0,p.slip);r.slipN=(r.slipN||0)+1}if(p.er>=1&&p.shiftT<=0)r.limTot=(r.limTot||0)+dt;
   if(!r.o.practice&&ai.started&&p.front>8&&!ai.done){const ld=p.front>ai.x;if(r.lead!==undefined&&ld!==r.lead&&r.t-(r.leadAt||0)>.8){say(ld?'PŘEDJÍŽDÍŠ!':'Soupeř tě předjel!',ld?'#3ddc6b':'#ff6a5e');r.leadAt=r.t;if(ld)blip(1200,.12,.15)}r.lead=ld}}
- if(p.wallHit){if(p.wallHit>2){say(p.crash?'HAVÁRIE!':'Náraz do svodidel!','#ff3d2e');psst(.35,900,.4);blip(70,.25,.35,'square')}p.wallHit=0}
+ if(p.wallHit){if(p.wallHit>2){rumble(p.crash?600:300,1,.8);say(p.crash?'HAVÁRIE!':'Náraz do svodidel!','#ff3d2e');psst(.35,900,.4);blip(70,.25,.35,'square')}p.wallHit=0}
  if(!ended&&p.launched&&!p.done&&!p.dq){if(p.crash){p.dq='Havárie';finish()}else if(p.Y>-.35){p.dq='Přejel jsi do soupeřova pruhu';say('DISKVALIFIKACE!','#ff3d2e');blip(220,.5,.3,'square');finish()}}
  if(!ended&&!p.launched&&r.t>r.green+10){p.dq='Nevystartoval jsi';finish()}
  if(!ended&&p.done&&(ai.done||r.o.practice||r.t-r.doneAt>25)&&r.t-r.doneAt>1.2)finish();
@@ -1104,7 +1153,7 @@ function finish(){const r=race,{p,ai,o}=r,D=r.dist;if(r.phase==='end')return;r.p
  S.money+=earn;S.rep+=rep;const net=earn-(o.fee||0),opened=CITIES.filter(c=>c.rep>repBefore&&c.rep<=S.rep).map(c=>c.n);
  let rec=false;
  if(p.done&&!p.dq){const et=p.fin-p.react,b=S.best[D];if(!b||et<b.t){S.best[D]={t:et,car:p.st.name};rec=true}}
- r.res={win,earn:net,rec};save();if(win){blip(660,.15,.2);setTimeout(()=>blip(990,.3,.2),140)}
+ r.res={win,earn:net,rec};save();if(PAD.on)setTimeout(()=>padFocus($('#again')),80);if(win){rumble(350,.3,.7);blip(660,.15,.2);setTimeout(()=>blip(990,.3,.2),140)}
  if(G3)G3.board(p.done&&!p.dq?(p.fin-p.react).toFixed(3)+'  '+Math.round(p.vx*3.6):'–',ai.done?(ai.fin-ai.react).toFixed(3)+'  '+Math.round(ai.v*3.6):'…');
  const row=(n,c,isP)=>c.done&&!(isP&&p.dq)?`<tr><td>${n}</td><td>${c.react.toFixed(3)} s</td><td>${c.t60?(c.t60-c.react).toFixed(3)+' s':'–'}</td><td>${(c.fin-c.react).toFixed(3)} s</td><td>${c.fin.toFixed(3)} s</td><td>${Math.round((isP?c.vx:c.v)*3.6)} km/h</td></tr>`
   :`<tr><td>${n}</td><td colspan="5">${isP&&p.dq?p.dq.toLowerCase():'dojíždí…'}</td></tr>`;
@@ -1226,6 +1275,7 @@ function drawHUD(){const c=hc;c.clearRect(0,0,HW,HH);if(!HW)return;const p=race?
 function loop(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
  if(trip){trip.t+=dt;if(trip.t>=trip.dur)try{arrive()}catch(e){console.error(e);trip=null}}
  try{update(dt)}catch(e){console.error(e)}
+ try{padTick(now)}catch(e){console.error(e)}
  try{audioTick()}catch(e){}
  if(tab==='race'){if(G3)try{G3.frame(dt,now/1000)}catch(e){console.error(e)}drawHUD()}
  requestAnimationFrame(loop)}

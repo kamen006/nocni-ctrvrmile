@@ -8,7 +8,8 @@
 - `W` / `↑` plyn · `S` / `↓` brzda · `A` `D` řízení
 - `Mezerník` burnout → přistavit → pustit spojku na zelenou
 - `E` / `Shift` řadit nahoru · `Q` / `Ctrl` dolů · `N` nitro · `C` kamera · `M` zvuk
-- Funguje i herní ovladač a dotykové ovládání.
+- **Herní ovladač:** RT plyn, LT brzda, páčka řízení, A burnout/start, RB/X řadit nahoru, LB dolů, Y nitro. V menu D-pad/páčka pohyb, A potvrdit, B zpět, LB/RB záložky. Ovladač i vibruje.
+- Funguje i dotykové ovládání.
 
 ## Co hra umí
 - 27 aut, tuning, lakovna a setup (stálý převod, tlak v pneu, launch control)
