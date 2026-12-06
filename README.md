@@ -19,3 +19,7 @@
 - Vlastní tým, sponzoři, vozový park a cesty po 29 městech ve 20 zemích
 
 Postup se ukládá do prohlížeče (localStorage). Grafika: Three.js.
+
+## Účty
+Při spuštění se můžeš zaregistrovat nebo přihlásit (přezdívka + heslo), nebo hrát bez účtu.
+Každý účet má vlastní postup: peníze, auta, tým i trofeje. Účty se ukládají v prohlížeči, ve kterém hraješ (heslo je uložené jen jako otisk PBKDF2).

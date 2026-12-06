@@ -86,6 +86,13 @@ th{color:var(--mut);font-weight:600;font-size:14px}
 .where b{color:var(--ink)}
 .dlg{position:fixed;inset:0;z-index:20;background:rgba(5,6,10,.8);display:grid;place-items:center;padding:16px}
 .dlg .card{max-width:500px;width:100%}
+#auth{z-index:30;background:radial-gradient(ellipse at 50% 30%,#1b2036,#07080c 75%)}
+#auth .card{max-width:400px}#auth h2{font:800 34px/1 "Barlow Condensed",sans-serif;margin:0 0 4px}#auth h2 span{color:var(--red)}
+.atabs{display:flex;gap:6px;margin:14px 0 12px}.atabs button{flex:1}.atabs button[aria-pressed="true"]{background:var(--red);color:#fff;border-color:var(--red)}
+#auth label{display:block;font-weight:600;margin:10px 0 4px}#auth input{width:100%;box-sizing:border-box;font:500 16px Barlow,sans-serif;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#0b0c10;color:inherit}
+#auth .aerr{color:#ff6b5e;min-height:20px;margin:8px 0 0;font-weight:600}#auth .arow{display:flex;gap:8px;margin-top:12px}#auth .arow button{flex:1;min-height:44px}
+#auth .anote{color:var(--mut);font-size:13px;margin:10px 0 0}
+.user{display:flex;align-items:center;gap:8px;color:var(--mut);font:600 15px Barlow,sans-serif;white-space:nowrap}.user b{color:var(--ink,#eef0f5)}.user button{padding:5px 10px;font-size:13px}
 .fld{display:grid;gap:4px;margin:12px 0;color:var(--mut);font-size:14px}
 input[type=text]{font:600 18px Barlow,sans-serif;color:var(--ink);background:var(--pan2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
 input[type=text]:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
@@ -124,6 +131,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
   <h1>NOČNÍ <span>ČTVRTMÍLE</span></h1>
   <div class="money" id="money">0 Kč</div>
   <div class="where" id="where"></div>
+  <div class="user" id="user"></div>
   <nav>
     <button data-tab="race" aria-pressed="true">Závod</button>
     <button data-tab="map" aria-pressed="false">Mapa</button>
@@ -166,6 +174,19 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
   <section id="tab-shop" hidden></section>
   <div class="foot"><span>Postup se ukládá v tomto prohlížeči.</span><button id="reset">Začít znovu</button></div>
 </main>
+<div class="dlg" id="auth" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="aH">
+  <h2 id="aH">NOČNÍ <span>ČTVRTMÍLE</span></h2>
+  <div class="atabs"><button type="button" id="aTabIn" aria-pressed="true">Přihlášení</button><button type="button" id="aTabUp" aria-pressed="false">Registrace</button></div>
+  <form id="aForm" autocomplete="on" novalidate>
+    <label for="aUser">Přezdívka</label><input id="aUser" name="username" autocomplete="username" maxlength="20" required>
+    <label for="aPass">Heslo</label><input id="aPass" name="password" type="password" autocomplete="current-password" maxlength="64" required>
+    <div id="aRep" hidden><label for="aPass2">Heslo znovu</label><input id="aPass2" type="password" autocomplete="new-password" maxlength="64"></div>
+    <p class="aerr" id="aErr" role="alert"></p>
+    <div class="arow"><button type="submit" class="pri" id="aGo">Přihlásit se</button></div>
+  </form>
+  <div class="arow"><button type="button" id="aGuest">Hrát bez účtu</button></div>
+  <p class="anote">Každý účet má svůj vlastní postup: peníze, auta, tým i trofeje. Účty se ukládají v tomhle prohlížeči.</p>
+</div></div>
 <div class="dlg" id="teamDlg" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="tdH">
   <h2 id="tdH" class="sect">Založ si závodní tým</h2>
   <p class="sub">Tvoje firma, tvoje barvy na autě i na kamionu. Začínáš v Praze se starou dodávkou, otevřeným vozíkem a autem Pila 1.3. Vyhrávej ligy, sežeň sponzory a vozi auto po Evropě a pak i po světě.</p>
@@ -298,7 +319,11 @@ const lv0=()=>Object.fromEntries(KEYS.map(k=>[k,0]));
 const lvAll=l=>Object.fromEntries(KEYS.map(k=>[k,l]));
 const fresh=()=>({v:4,money:1500,sel:'pila',owned:{pila:lv0()},wins:0,races:0,dist:402,auto:false,tc:true,stab:true,hq:true,sound:true,diff:1,bet:0,best:{},cam:0,burn:true,
  team:null,city:HOME,fleet:[0],loaded:['pila'],rep:0,troph:{},prog:{},spons:[],km:0,mapSel:null});
-let S;try{S=JSON.parse(localStorage.getItem('nocni402'))}catch(e){}
+/* ---- účty: každý hráč má vlastní uložený postup ---- */
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SESS=ls.get('nocniSess'),USER=SESS&&SESS.u&&(ls.get('nocniUsers')||{})[SESS.u.toLowerCase()]?SESS.u:null;
+const SKEY=USER?'nocni402:u:'+USER.toLowerCase():'nocni402';
+let S=ls.get(SKEY);
 const oldSave=S&&S.owned&&!S.v;
 S=S&&S.owned?Object.assign(fresh(),S):fresh();
 if(oldSave){S.v=4;S.rep=Math.min(150,(S.wins||0)*2)}
@@ -326,7 +351,7 @@ function hav(a,b){const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Ma
 function tripInfo(D){const A=city(),need=Math.max(D.reg,A.reg),v=S.fleet.map(i=>TRANS[i]).filter(t=>t.reach>=need&&t.cap>=S.loaded.length).sort((a,b)=>a.kmc-b.kmc)[0];
  if(!v){const any=S.fleet.some(i=>TRANS[i].reach>=need);return{err:any?`Tvoje doprava do ${REG[need].toLowerCase()} uveze míň aut. Uber náklad.`:'Potřebuješ: '+TRANS.find(t=>t.reach>=need).n}}
  const km=hav(A,D)*(v.kind==='plane'?1:1.25);return{v,km,cost:Math.round(km*v.kmc*(hasSp('trans')?.7:1)/10)*10}}
-const save=()=>{try{localStorage.setItem('nocni402',JSON.stringify(S))}catch(e){}};
+const save=()=>ls.set(SKEY,S);
 
 function stats(id,lv){const b=car(id),a=lv.aero||0,su=lv.setup||{},fd=su.fd||1,pr=su.pr||0,sh=SHAPE[b.type],wp=sh.wp||[.2,.8],wb=sh.len*(wp[1]-wp[0]),d=DYN[id];
  return{id,name:b.name,type:b.type,color:lv.paint||b.color,gears:b.gears,ev:!!b.ev,tb:lv.turbo,drive:d[0],wf:d[1],hcg:d[2],len:sh.len,wb,width:WIDTH[b.type],
@@ -1061,13 +1086,14 @@ addEventListener('gamepadconnected',e=>{toast('Ovladač připojen: '+(e.gamepad.
 addEventListener('gamepaddisconnected',()=>toast('Ovladač odpojen'));
 const TABS=['race','map','team','garage','shop'];
 const padKey=el=>el?el.tagName+'|'+(el.id||'')+'|'+[...el.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+'='+a.value).join(','):'';
-function padItems(){const dlg=!$('#teamDlg').hidden?$('#teamDlg'):null,root=dlg||document;
- return [...root.querySelectorAll('button:not(:disabled),input:not(:disabled),[data-city]')].filter(el=>{if(!dlg&&el.closest('#teamDlg,#touch'))return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&el.offsetParent!==null})}
+const modalEl=()=>!$('#auth').hidden?$('#auth'):!$('#teamDlg').hidden?$('#teamDlg'):null;
+function padItems(){const dlg=modalEl(),root=dlg||document;
+ return [...root.querySelectorAll('button:not(:disabled),input:not(:disabled),[data-city]')].filter(el=>{if(!dlg&&el.closest('#teamDlg,#auth,#touch'))return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&el.offsetParent!==null})}
 function padFocus(el){if(!el)return;document.querySelectorAll('.padf').forEach(e=>e.classList.remove('padf'));try{el.focus({preventScroll:true})}catch(e){}el.classList.add('padf');PAD.key=padKey(el);
  const r=el.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-10)el.scrollIntoView({block:'center',behavior:'smooth'})}
 function padCur(){const a=document.activeElement;if(a&&a!==document.body&&document.contains(a)&&padItems().includes(a))return a;
  if(PAD.key){const m=padItems().find(e=>padKey(e)===PAD.key);if(m){padFocus(m);return m}}return null}
-function padDefault(){const pref=['#tdOk','#again','#goL','#goQ'];for(const q of pref){const e=$(q);if(e&&!e.disabled&&padItems().includes(e))return e}
+function padDefault(){const pref=['#aGo','#tdOk','#again','#goL','#goQ'];for(const q of pref){const e=$(q);if(e&&!e.disabled&&padItems().includes(e))return e}
  const sec=$('#tab-'+tab);return padItems().find(e=>sec&&sec.contains(e))||padItems()[0]}
 function padMove(dir){const cur=padCur();if(!cur){padFocus(padDefault());return}
  if(cur.type==='range'&&(dir==='l'||dir==='r')){const st=+cur.step||1;cur.value=clamp(+cur.value+(dir==='r'?st:-st),+cur.min,+cur.max);cur.dispatchEvent(new Event('input'));return}
@@ -1085,7 +1111,7 @@ function padTick(now){let pads=[];try{pads=navigator.getGamepads?navigator.getGa
  const b=i=>gp.buttons[i]?(gp.buttons[i].value||(gp.buttons[i].pressed?1:0)):0,edge=i=>{const v=b(i)>.5,was=PAD.prev[i];PAD.prev[i]=v;return v&&!was};
  const E={};for(let i=0;i<17;i++)E[i]=edge(i);if(Object.values(E).some(Boolean))audioInit();
  const ax=gp.axes[0]||0,ay=gp.axes[1]||0;PAD.thr=b(7);PAD.brk=b(6);PAD.steer=Math.abs(ax)>.08?-ax:0;
- const racing=race&&race.phase!=='end'&&tab==='race'&&$('#teamDlg').hidden;
+ const racing=race&&race.phase!=='end'&&tab==='race'&&!modalEl();
  if(trip){if(E[0]||E[9]||E[1])trip.t=trip.dur;return}
  if(racing){if(E[0])doLaunch();if(E[5]||E[2])doShift(1);if(E[4])doShift(-1);if(E[3])doNitro();if(E[8]&&G3)G3.cycleCam();if(E[9]&&lastRace)startRace(lastRace);
   const p=race.p;if(now-PAD.rumT>110){const sl=race.phase==='burn'?p.slip*.5:p.launched&&!p.done?clamp(Math.max(p.slip-.12,0)*1.6,0,1):0;
@@ -1095,7 +1121,7 @@ function padTick(now){let pads=[];try{pads=navigator.getGamepads?navigator.getGa
  let dir='';if(b(12)>.5||ay<-.55)dir='u';else if(b(13)>.5||ay>.55)dir='d';else if(b(14)>.5||ax<-.55)dir='l';else if(b(15)>.5||ax>.55)dir='r';
  if(dir){if(dir!==PAD.navDir){padMove(dir);PAD.navT=now+400}else if(now>PAD.navT){padMove(dir);PAD.navT=now+120}}PAD.navDir=dir;
  if(E[0])padActivate();
- if(!$('#teamDlg').hidden)return;
+ if(modalEl())return;
  if(E[1]){if(tab!=='race'){show('race');setTimeout(()=>padFocus(padDefault()),30)}else padFocus(padDefault())}
  if(E[4])padTab(-1);if(E[5])padTab(1);
  if(E[9]){if(tab!=='race')show('race');const g=$('#again')||$('#goL');if(g&&!g.disabled)g.click();else{const l=$('#goL');if(l&&!l.disabled)l.click()}}
@@ -1279,6 +1305,42 @@ function loop(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
  try{audioTick()}catch(e){}
  if(tab==='race'){if(G3)try{G3.frame(dt,now/1000)}catch(e){console.error(e)}drawHUD()}
  requestAnimationFrame(loop)}
+/* ================= ÚČTY (registrace a přihlášení) */
+{
+const users=()=>ls.get('nocniUsers')||{};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPw(pw,salt){
+ if(window.crypto&&crypto.subtle){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:120000,hash:'SHA-256'},k,256))}
+ let h=2166136261;const t=salt+pw;for(let r=0;r<5000;r++)for(let i=0;i<t.length;i++){h^=t.charCodeAt(i)+r;h=Math.imul(h,16777619)>>>0}return 'f'+h.toString(16)}
+const newSalt=()=>{const a=new Uint8Array(16);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*256|0)}).getRandomValues(a);return hex(a)};
+let mode='in';const A=$('#auth'),err=m=>$('#aErr').textContent=m||'';
+function setMode(m){mode=m;$('#aTabIn').setAttribute('aria-pressed',m==='in');$('#aTabUp').setAttribute('aria-pressed',m==='up');$('#aRep').hidden=m!=='up';
+ $('#aGo').textContent=m==='in'?'Přihlásit se':'Vytvořit účet';$('#aPass').autocomplete=m==='in'?'current-password':'new-password';err('')}
+$('#aTabIn').onclick=()=>setMode('in');$('#aTabUp').onclick=()=>setMode('up');
+function enter(u){save();ls.set('nocniSess',{u});location.reload()}
+$('#aForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('#aUser').value.trim(),pw=$('#aPass').value,key=name.toLowerCase(),U=users();
+ if(!name){err('Napiš přezdívku.');$('#aUser').focus();return}
+ if(mode==='in'){const u=U[key];if(!u){err('Účet s touhle přezdívkou neexistuje. Zaregistruj se.');return}
+  $('#aGo').disabled=true;const ok=(await hashPw(pw,u.salt))===u.hash;$('#aGo').disabled=false;
+  if(!ok){err('Špatné heslo.');$('#aPass').select();return}enter(u.name);return}
+ if(!/^[\p{L}\p{N}_ .-]{3,20}$/u.test(name)){err('Přezdívka musí mít 3–20 znaků (písmena, čísla, mezera, _ . -).');return}
+ if(U[key]){err('Tahle přezdívka už je zabraná.');return}
+ if(pw.length<4){err('Heslo musí mít aspoň 4 znaky.');$('#aPass').focus();return}
+ if(pw!==$('#aPass2').value){err('Hesla se neshodují.');$('#aPass2').focus();return}
+ $('#aGo').disabled=true;const salt=newSalt(),hash=await hashPw(pw,salt);$('#aGo').disabled=false;
+ const first=!Object.keys(U).length,old=ls.get('nocni402');
+ U[key]={name,salt,hash,created:Date.now()};ls.set('nocniUsers',U);
+ if(first&&old&&old.owned&&!ls.get('nocni402:u:'+key))ls.set('nocni402:u:'+key,old); // dosavadní postup hosta dostane první účet
+ enter(name)});
+$('#aGuest').onclick=()=>{ls.set('nocniSess',{guest:true});A.hidden=true;padFocus(padDefault())};
+function showAuth(m){setMode(m||(Object.keys(users()).length?'in':'up'));A.hidden=false;setTimeout(()=>$('#aUser').focus(),50)}
+const ub=$('#user');
+if(USER){ub.innerHTML=`<span>Hráč <b>${esc(USER)}</b></span><button type="button" id="uOut">Odhlásit</button>`;
+ $('#uOut').onclick=()=>{save();localStorage.removeItem('nocniSess');location.reload()}}
+else{ub.innerHTML=`<span>Host</span><button type="button" id="uIn">Přihlásit</button>`;$('#uIn').onclick=()=>showAuth()}
+if(!SESS||(SESS.u&&!USER))showAuth();
+}
 render();resize();init3D();resize();requestAnimationFrame(loop);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{render();if(G3){G3.layout(S.dist);G3.setCity(city());if(!race&&!trip)G3.setCars(myStats())}});
 }
