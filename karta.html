@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noční čtvrtmíle · karta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Malá 3D vizitka hry: přední strana s názvem a tlačítkem, zadní s QR kódem. */
+:root{color-scheme:dark;--red:#ff3d2e;--amb:#ffc23d;--grn:#3ddc6b;--ink:#eef0f5;--mut:#9aa1b2}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1b2036 0%,#0a0b10 70%);font:500 14px Barlow,system-ui,sans-serif;color:var(--ink);overflow:hidden}
+.scene{perspective:900px;padding:30px}
+.card{width:300px;height:180px;position:relative;transform-style:preserve-3d;cursor:pointer}
+.card.flip .inner{transform:rotateY(180deg)}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
+ box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08) inset}
+.front{background:linear-gradient(160deg,#20232c 0%,#111318 60%,#0b0c10 100%);padding:16px 18px}
+.front::before{content:"";position:absolute;left:-10%;right:-10%;bottom:-30px;height:90px;background:
+ repeating-linear-gradient(90deg,transparent 0 22px,rgba(229,192,58,.75) 22px 34px) center 44px/100% 3px no-repeat,
+ linear-gradient(180deg,#2a2b30,#17181c);transform:perspective(200px) rotateX(55deg);transform-origin:bottom}
+.shine{position:absolute;inset:0;border-radius:14px;pointer-events:none;mix-blend-mode:screen;opacity:.55;
+ background:radial-gradient(circle at var(--sx,30%) var(--sy,20%),rgba(255,255,255,.28),transparent 45%)}
+h1{margin:0;font:800 30px/0.95 "Barlow Condensed",sans-serif;letter-spacing:.5px;position:relative}
+h1 span{color:var(--red)}
+.tag{color:var(--mut);font-size:12.5px;margin-top:5px;position:relative}
+.tree{position:absolute;right:16px;top:14px;display:grid;gap:4px;padding:5px;background:#0b0c10;border-radius:6px;border:1px solid #2e3341}
+.tree i{width:9px;height:9px;border-radius:50%;background:#1d1f26;display:block}
+.tree i.y{background:var(--amb);box-shadow:0 0 8px var(--amb)}.tree i.g{background:var(--grn);box-shadow:0 0 10px var(--grn)}
+.play{position:absolute;left:18px;bottom:16px;display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff;text-decoration:none;
+ font:700 15px Barlow,sans-serif;padding:8px 14px;border-radius:9px;min-height:36px;box-shadow:0 4px 14px rgba(255,61,46,.4)}
+.play:focus-visible,.flipb:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.flipb{position:absolute;right:14px;bottom:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--ink);
+ font:600 12.5px Barlow,sans-serif;border-radius:9px;padding:7px 10px;min-height:36px;cursor:pointer}
+.back{transform:rotateY(180deg);background:linear-gradient(160deg,#f3efe3,#e2dccb);color:#16181d;display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:center;padding:14px 16px}
+#qr{width:118px;height:118px;background:#fff;padding:6px;border-radius:8px;display:grid;place-items:center}
+#qr img,#qr canvas{width:106px!important;height:106px!important;image-rendering:pixelated}
+.back b{font:800 20px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px}
+.back .u{font:600 11.5px ui-monospace,Menlo,Consolas,monospace;word-break:break-all;margin:6px 0 8px;color:#333}
+.back a{color:#b0153a;font-weight:600;font-size:13px}
+.hint{text-align:center;color:var(--mut);font-size:12px;margin-top:14px}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="card" id="card">
+    <div class="inner">
+      <div class="face front">
+        <div class="shine"></div>
+        <h1>NOČNÍ<br><span>ČTVRTMÍLE</span></h1>
+        <div class="tag">3D drag racing · tým · cesty po světě</div>
+        <div class="tree" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y" id="l3"></i><i id="l4"></i></div>
+        <a class="play" id="play" href="#">Hrát ▸</a>
+        <button class="flipb" id="flipb" type="button">QR kód ↻</button>
+      </div>
+      <div class="face back">
+        <div id="qr" role="img" aria-label="QR kód s odkazem na hru"></div>
+        <div><b>NAMIŘ A HRAJ</b><div class="u" id="url"></div><a id="link" href="#">Otevřít hru</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="hint">Pohni myší nad kartou · klikni pro otočení</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const URL_='https://kamen006.github.io/nocni-ctrvrmile/';
+const $=s=>document.querySelector(s),card=$('#card'),inner=card.querySelector('.inner');
+$('#play').href=$('#link').href=URL_;$('#url').textContent=URL_.replace('https://','');
+try{new QRCode($('#qr'),{text:URL_,width:212,height:212,colorDark:'#111318',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
+catch(e){$('#qr').textContent='QR se nenačetl';$('#qr').style.fontSize='12px'}
+const flip=()=>card.classList.toggle('flip');
+card.addEventListener('click',e=>{if(e.target.closest('a'))return;if(e.target.closest('#flipb')){flip();return}flip()});
+/* náklon podle myši, jinak jemné houpání */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let tx=0,ty=0,cx=0,cy=0,hover=false;
+addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();const nx=(e.clientX-r.left)/r.width-.5,ny=(e.clientY-r.top)/r.height-.5;
+ hover=Math.abs(nx)<1.2&&Math.abs(ny)<1.6;tx=hover?nx*28:0;ty=hover?-ny*22:0;card.style.setProperty('--sx',(nx+.5)*100+'%');
+ document.querySelector('.shine').style.setProperty('--sx',(nx+.5)*100+'%');document.querySelector('.shine').style.setProperty('--sy',(ny+.5)*100+'%')});
+addEventListener('pointerleave',()=>{hover=false;tx=ty=0});
+function loop(t){if(!hover&&!RM){tx=Math.sin(t/1600)*12;ty=Math.sin(t/2100)*6}
+ cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;card.style.transform=`rotateY(${cx}deg) rotateX(${cy}deg)`;
+ const ph=Math.floor(t/600)%5;$('#l3').className=ph>=1?'y':'';$('#l4').className=ph>=3?'g':'';requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
