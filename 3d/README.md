@@ -14,3 +14,8 @@ Rozměr 76 × 46 × 2,2 mm. Podložka je silná 1,4 mm a nápisy, rámeček i QR
 - **QR kód se načte jen tehdy, když je ve dvou barvách.** Světlá podložka a tmavé nápisy.
 - Při tisku z jedné cívky vlož výměnu filamentu ve výšce **1,4 mm**. V PrusaSliceru a Bambu Studiu klikni pravým na posuvník vrstev a zvol „Přidat změnu barvy“; v Cuře je na to plugin „Filament Change“.
 - QR kód vede na https://kamen006.github.io/nocni-ctrvrmile/
+
+## Velká verze bez QR kódu
+`karta-velka.stl` (celá), `karta-velka.3mf` a `karta-velka-podlozka.stl` + `karta-velka-napisy.stl` (dvě barvy).
+Rozměr 100 × 60 × 3 mm, podložka 2 mm, písmena vystupují o 1 mm. Velký nápis má 9 mm, adresa 4,6 mm.
+Jde vytisknout i z jedné barvy. Pro dvoubarevný tisk vlož výměnu filamentu ve výšce **2,0 mm**. Vytváří ji skript `karta3d-velka.py`.
