@@ -17,5 +17,5 @@ Rozměr 76 × 46 × 2,2 mm. Podložka je silná 1,4 mm a nápisy, rámeček i QR
 
 ## Velká verze bez QR kódu
 `karta-velka.stl` (celá), `karta-velka.3mf` a `karta-velka-podlozka.stl` + `karta-velka-napisy.stl` (dvě barvy).
-Rozměr 100 × 60 × 3 mm, podložka 2 mm, písmena vystupují o 1 mm. Velký nápis má 9 mm, adresa 4,6 mm.
+Rozměr 100 × 60 × 2,9 mm: podložka 2,000 mm, nejvyšší bod (písmena) 2,900 mm. Velký nápis má 9 mm, adresa 4,6 mm.
 Jde vytisknout i z jedné barvy. Pro dvoubarevný tisk vlož výměnu filamentu ve výšce **2,0 mm**. Vytváří ji skript `karta3d-velka.py`.

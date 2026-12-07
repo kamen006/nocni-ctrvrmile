@@ -11,7 +11,7 @@ from matplotlib.font_manager import FontProperties
 URL = "https://kamen006.github.io/nocni-ctrvrmile/"
 W, H, R = 100.0, 60.0, 4.0     # rozměr karty v mm
 BASE = 2.0                      # tloušťka podložky
-RAISE = 1.0                     # výška vystouplých prvků
+RAISE = 0.9                     # výška vystouplých prvků
 BOLD = FontProperties(fname="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
 MONO = FontProperties(fname="/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf")
 
