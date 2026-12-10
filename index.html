@@ -123,7 +123,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
 .padhelp{display:none;margin:-6px 0 14px;color:var(--mut);font-size:14px;line-height:1.7}.padhelp.on{display:block}
 .sp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){header h1{font-size:24px}nav{margin-left:0;width:100%}nav{gap:4px}nav button{flex:1;padding:8px 2px;font-size:14px}.stage{height:clamp(330px,80vw,520px)}.touch button{min-width:54px;min-height:54px;font-size:15px}.touch button.big{min-width:66px;min-height:80px}}
+@media(max-width:600px){header h1{font-size:24px}nav{margin-left:0;width:100%}nav{gap:4px}nav button{flex:1;padding:8px 1px;font-size:12.5px;min-width:0}.stage{height:clamp(330px,80vw,520px)}.touch button{min-width:54px;min-height:54px;font-size:15px}.touch button.big{min-width:66px;min-height:80px}}
 </style>
 </head>
 <body>
@@ -137,6 +137,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
     <button data-tab="map" aria-pressed="false">Mapa</button>
     <button data-tab="team" aria-pressed="false">Tým</button>
     <button data-tab="garage" aria-pressed="false">Garáž</button>
+    <button data-tab="dilna" aria-pressed="false">Dílny</button>
     <button data-tab="shop" aria-pressed="false">Autosalon</button>
   </nav>
 </header>
@@ -171,6 +172,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
   <section id="tab-map" hidden></section>
   <section id="tab-team" hidden></section>
   <section id="tab-garage" hidden></section>
+  <section id="tab-dilna" hidden></section>
   <section id="tab-shop" hidden></section>
   <div class="foot"><span>Postup se ukládá v tomto prohlížeči.</span><button id="reset">Začít znovu</button></div>
 </main>
@@ -328,7 +330,7 @@ const oldSave=S&&S.owned&&!S.v;
 S=S&&S.owned?Object.assign(fresh(),S):fresh();
 if(oldSave){S.v=4;S.rep=Math.min(150,(S.wins||0)*2)}
 delete S.ladder;
-for(const id in S.owned){if(!car(id)){delete S.owned[id];continue}for(const k of KEYS)S.owned[id][k]=S.owned[id][k]||0}
+for(const id in S.owned){if(!car(id)){delete S.owned[id];continue}for(const k of KEYS)S.owned[id][k]=S.owned[id][k]||0;S.owned[id].dmg=Object.assign({mot:0,spo:0,pne:0,kar:0},S.owned[id].dmg)}
 if(!S.owned[S.sel])S.sel=Object.keys(S.owned)[0]||(S.owned.pila=lv0(),'pila');
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cityById=id=>CITIES.find(c=>c.id===id),city=()=>cityById(S.city)||CITIES[0];
@@ -337,7 +339,7 @@ S.fleet=(Array.isArray(S.fleet)?S.fleet:[0]).filter((v,i,a)=>TRANS[v]&&a.indexOf
 S.spons=(Array.isArray(S.spons)?S.spons:[]).filter(x=>x&&SPONS.some(d=>d.id===x.id));
 if(S.team&&!(S.team.name&&S.team.color))S.team=null;
 const SP=id=>SPONS.find(x=>x.id===id),hasSp=id=>S.spons.some(x=>x.id===id),spSlots=()=>1+(S.rep>=40)+(S.rep>=150);
-const maxCap=()=>Math.max(...S.fleet.map(i=>TRANS[i].cap)),canTune=()=>S.city===HOME||S.fleet.includes(3);
+const maxCap=()=>Math.max(...S.fleet.map(i=>TRANS[i].cap)),canTune=()=>S.fleet.includes(3);
 function fixLoaded(){S.loaded=(Array.isArray(S.loaded)?S.loaded:[]).filter((id,i,a)=>S.owned[id]&&a.indexOf(id)===i);
  if(S.city===HOME){if(!S.loaded.includes(S.sel))S.loaded.unshift(S.sel);const m=maxCap();for(let i=S.loaded.length-1;i>=0&&S.loaded.length>m;i--)if(S.loaded[i]!==S.sel)S.loaded.splice(i,1)}
  else{if(!S.loaded.length)S.loaded=[S.sel];if(!S.loaded.includes(S.sel))S.sel=S.loaded[0]}}
@@ -353,11 +355,11 @@ function tripInfo(D){const A=city(),need=Math.max(D.reg,A.reg),v=S.fleet.map(i=>
  const km=hav(A,D)*(v.kind==='plane'?1:1.25);return{v,km,cost:Math.round(km*v.kmc*(hasSp('trans')?.7:1)/10)*10}}
 const save=()=>ls.set(SKEY,S);
 
-function stats(id,lv){const b=car(id),a=lv.aero||0,su=lv.setup||{},fd=su.fd||1,pr=su.pr||0,sh=SHAPE[b.type],wp=sh.wp||[.2,.8],wb=sh.len*(wp[1]-wp[0]),d=DYN[id];
+function stats(id,lv){const dm=lv.dmg||{},Wm=(dm.mot||0)/100,Ws=(dm.spo||0)/100,Wp=(dm.pne||0)/100,Wk=(dm.kar||0)/100,b=car(id),a=lv.aero||0,su=lv.setup||{},fd=su.fd||1,pr=su.pr||0,sh=SHAPE[b.type],wp=sh.wp||[.2,.8],wb=sh.len*(wp[1]-wp[0]),d=DYN[id];
  return{id,name:b.name,type:b.type,color:lv.paint||b.color,gears:b.gears,ev:!!b.ev,tb:lv.turbo,drive:d[0],wf:d[1],hcg:d[2],len:sh.len,wb,width:WIDTH[b.type],
  a:wb*(1-d[1]),b:wb*d[1],redl:b.ev?16000:REDL[b.type],
- vmax:b.vmax*(1+.015*(lv.eng+lv.turbo)+.012*a)*fd,rr:.015*(1-.3*pr),heat:1-.3*pr,lc:b.ev?0:(su.lc||0),hp:b.hp*(1+.08*lv.eng)*(1+.12*lv.turbo),mass:b.mass*(1-.04*lv.weight),cd:(b.cd||.42)*(1-.06*a),
- grip:b.grip*(1+.08*lv.tire)*(1-.04*pr),shift:.42-.06*lv.gear,nl:lv.nitro,nd:lv.nitro?1.4+.45*lv.nitro:0,nb:.3+.08*lv.nitro}}
+ vmax:b.vmax*(1+.015*(lv.eng+lv.turbo)+.012*a)*fd,rr:.015*(1-.3*pr),heat:1-.3*pr,lc:b.ev?0:(su.lc||0),hp:b.hp*(1+.08*lv.eng)*(1+.12*lv.turbo)*(1-.22*Wm),mass:b.mass*(1-.04*lv.weight),cd:(b.cd||.42)*(1-.06*a)*(1+.12*Wk),
+ grip:b.grip*(1+.08*lv.tire)*(1-.04*pr)*(1-.18*Wp),shift:.42-.06*lv.gear+.18*Ws,nl:lv.nitro,nd:lv.nitro?1.4+.45*lv.nitro:0,nb:.3+.08*lv.nitro}}
 const upCost=(id,k,l)=>Math.round((Math.max(car(id).price,3000)*.07*Math.pow(1.55,l)+(k==='nitro'&&l===0?400:0))/10)*10;
 
 /* ================= FYZIKA ================= */
@@ -496,7 +498,7 @@ let tab='race';
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 function show(t){if(race&&race.phase!=='end'&&t!=='race')abort();tab=t;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));
- ['race','map','team','garage','shop'].forEach(x=>$('#tab-'+x).hidden=x!==t);render();if(t==='race')resize()}
+ ['race','map','team','garage','dilna','shop'].forEach(x=>$('#tab-'+x).hidden=x!==t);render();if(t==='race')resize()}
 function refresh3D(){if(G3&&!race&&!trip){G3.setCity(city());G3.setCars(myStats())}}
 function myStats(){return stats(S.sel,S.owned[S.sel])}
 function bars(st){const e=est(st);const rows=[['Výkon',st.hp/2000,Math.round(st.hp)+' k'],['Hmotnost',1-st.mass/2600,Math.round(st.mass)+' kg'],['Přilnavost',st.grip/2.4,st.grip.toFixed(2)+' μ'],
@@ -510,7 +512,7 @@ function seg(name,items,cur){return `<div class="seg" role="group">`+items.map((
 function render(){
  $('#money').textContent=fmt(S.money);const C=city();
  $('#where').innerHTML=S.team?`<i style="background:${S.team.color}"></i><b>${esc(S.team.name)}</b> · ${C.n}, ${C.country}`:`${C.n}, ${C.country}`;
- if(tab==='race'){renderOpts();renderRace()}if(tab==='map')renderMap();if(tab==='team')renderTeam();if(tab==='garage')renderGarage();if(tab==='shop')renderShop();
+ if(tab==='race'){renderOpts();renderRace()}if(tab==='map')renderMap();if(tab==='team')renderTeam();if(tab==='garage')renderGarage();if(tab==='dilna')renderDilna();if(tab==='shop')renderShop();
  $('#teamDlg').hidden=!!S.team}
 function renderOpts(){const busy=race&&race.phase!=='end';
  $('#opts').innerHTML=`<div class="opt"><span>Trať</span>${seg('dist',DISTS.map(d=>[d[0],d[0]+' m',busy]),S.dist)}</div>
@@ -526,7 +528,7 @@ function renderOpts(){const busy=race&&race.phase!=='end';
  document.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>setSound(b.dataset.snd==='1'))}
 const mulTxt=()=>DISTS.find(d=>d[0]===S.dist)[2]*(S.auto?.8:1)*(S.tc?.85:1)*(S.stab?.9:1);
 function renderRace(){
- const C=city(),me=est(myStats()).t,busy=(race&&race.phase!=='end')||!!trip,m=mulTxt(),opps=oppsOf(C),pr=S.prog[C.id]||0,nx=opps[pr];
+ const C=city(),me=est(myStats()).t,busy=(race&&race.phase!=='end')||!!trip||!!S.atShop||broken(S.sel),m=mulTxt(),opps=oppsOf(C),pr=S.prog[C.id]||0,nx=opps[pr];
  let h=`<div class="row"><h2 class="sect">Liga · ${C.n} <span class="cc">${C.cc.toUpperCase()}</span></h2><span class="tag">${Math.min(pr,4)}/4</span></div>
  <p class="sub">${C.country} · odměny ×${C.mul} · startovné ${C.fee?fmt(C.fee):'zdarma'}${S.troph[C.id]?' · <b style="color:var(--amb)">★ trofej získána</b>':''}</p>`;
  if(nx){const os=aiFix(stats(nx.c,lvAll(nx.l)),nx.s),oe=est(os).t,ch=chance(me,oe);
@@ -537,7 +539,8 @@ function renderRace(){
  h+='<ol class="ladder">'+opps.map((o,i)=>`<li class="${i<pr?'done':i===pr?'now':''}"><span>${i+1}. ${o.champ?'<b>Šampion</b> ':''}${o.n} · ${car(o.c).name}</span><span>${fmt(o.r*m)}</span></li>`).join('')+'</ol>';
  const nc=CITIES.find(c=>c.rep>S.rep);
  h+=`<div class="row" style="margin-top:12px"><span class="sub">Reputace týmu <b style="color:var(--ink)">${S.rep}</b>${nc?` · ${nc.n} se otevře od ${nc.rep}`:' · otevřený celý svět'}</span><button id="toMap">Mapa a cesty</button></div>`;
- $('#ladderCard').innerHTML=h;
+ $('#ladderCard').innerHTML=wearNote()+h;
+ const wb=$('#toDil');if(wb)wb.onclick=()=>show('dilna');
  const rec=DISTS.map(d=>{const b=S.best[d[0]];return `<tr><td>${d[0]} m</td><td>${b?b.t.toFixed(3)+' s':'–'}</td><td>${b?b.car:''}</td></tr>`}).join(''),qf=Math.round(C.fee/20)*10;
  $('#quickCard').innerHTML=`<h2 class="sect">Rychlý závod</h2><p class="sub">Náhodný místní jezdec podle obtížnosti. Odměna ×${C.mul}${qf?' · startovné '+fmt(qf):''}. Výhra dá sázku navíc, prohra ji vezme.</p>
   <div class="opt" style="margin:10px 0"><span>Soupeř</span>${seg('diff',DIFF.map((d,i)=>[i,d[0]+' ×'+d[1],busy]),S.diff)}</div>
@@ -561,17 +564,18 @@ function renderGarage(){
  const st=myStats(),lv=S.owned[S.sel],home=S.city===HOME,tune=canTune(),here=home?Object.keys(S.owned):S.loaded,away=Object.keys(S.owned).filter(id=>!here.includes(id));
  let h=`<h2 class="sect">${home?'Garáž v Praze':'Auta s sebou · '+city().n} <span class="tag">${here.length} aut</span></h2>`+
  (away.length?`<p class="sub">Doma v Praze zůstaly: ${away.map(id=>car(id).name).join(', ')}.</p>`:'')+
- (tune?'':`<p class="lock">Tuning a lakovna jsou jen doma v Praze, nebo kdekoli s tahačem s dílnou.</p>`)+`<div class="grid">`+here.map(id=>{const s=stats(id,S.owned[id]);
-  return `<div class="card ${id===S.sel?'sel':''}"><h3>${s.name}</h3><canvas class="prev" data-car="${id}"></canvas><div class="sub">${Math.round(s.hp)} k · pohon ${DRV[s.drive]} · ${est(s).t.toFixed(2)} s na ${S.dist} m</div>
-  <div class="row" style="margin-top:8px">${id===S.sel?'<b>Vybráno</b>':`<button data-sel="${id}">Vybrat</button>${Object.keys(S.owned).length>1&&home?`<button data-sell="${id}">Prodat ${fmt(sellVal(id))}</button>`:''}`}</div></div>`}).join('')+'</div>';
+ (tune?'':`<p class="lock">Tuning a lakování dělají tuningové dílny. Auto tam odvezeš v záložce <b>Dílny</b> (nebo kup tahač s mobilní dílnou).</p>`)+`<div class="grid">`+here.map(id=>{const s=stats(id,S.owned[id]);
+  return `<div class="card ${id===S.sel?'sel':''}"><h3>${s.name}</h3><canvas class="prev" data-car="${id}"></canvas><div class="sub">${Math.round(s.hp)} k · pohon ${DRV[s.drive]} · ${est(s).t.toFixed(2)} s na ${S.dist} m · stav <b style="color:${condCol(cond(id))}">${cond(id)} %</b></div>
+  <div class="row" style="margin-top:8px">${id===S.sel?'<b>Vybráno</b>':`<button data-sel="${id}" ${S.atShop?'disabled':''}>Vybrat</button>${Object.keys(S.owned).length>1&&home?`<button data-sell="${id}">Prodat ${fmt(sellVal(id))}</button>`:''}`}</div></div>`}).join('')+'</div>';
  h+=`<div class="two" style="margin-top:16px"><div class="card"><div class="row"><h3>${st.name}</h3><button id="rev">Poslechnout motor</button></div><canvas class="prev" style="height:140px" data-car="${S.sel}"></canvas>${bars(st)}
   <h3 style="font-size:20px;margin-top:16px">Lakovna <span class="tag">${fmt(PAINT_COST)}</span></h3><div class="sw">`+
   [car(S.sel).color,...PAINTS.filter(p=>p!==car(S.sel).color)].map(p=>`<button data-paint="${p}" style="background:${p}" aria-pressed="${p===st.color}" aria-label="Barva ${p}" ${p!==st.color&&(S.money<PAINT_COST||!tune)?'disabled':''}></button>`).join('')+
-  `</div><div class="sub">První barva je tovární.</div></div><div class="card"><h3>Tuning</h3>`+(tune?'':'<p class="lock">Díly montuješ jen v Praze nebo s dílnou v návěsu.</p>')+
+  `</div><div class="sub">První barva je tovární.</div></div><div class="card"><h3>Tuning</h3>`+(tune?'':'<p class="lock">Díly ti namontuje tuningová dílna. <button id="gToDil">Odvézt auto do dílny</button></p>')+
  UP.map(u=>{const l=lv[u.k],c=l<5?upCost(S.sel,u.k,l):0;
   return `<div class="up"><div><b>${u.n}</b> <span class="sub">${u.d}</span><div class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div>
   ${l<5?`<button data-up="${u.k}" ${S.money<c||!tune?'disabled':''}>${fmt(c)}</button>`:'<b class="sub">MAX</b>'}</div>`}).join('')+'</div></div>';
  $('#tab-garage').innerHTML=h;
+ const gd=$('#gToDil');if(gd)gd.onclick=()=>show('dilna');
  $('#rev').onclick=()=>{audioInit();if(!S.sound)setSound(true);demo={st:myStats(),t0:performance.now()}};
  document.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{S.sel=b.dataset.sel;fixLoaded();save();render();refresh3D()});
  document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const id=b.dataset.sell;
@@ -594,6 +598,70 @@ function renderGarage(){
  $('#setRst').onclick=()=>{delete lv.setup;save();render()};
  drawPreviews()}
 function sellVal(id){const lv=S.owned[id];let up=0;for(const k of KEYS)for(let l=0;l<lv[k];l++)up+=upCost(id,k,l);return Math.round((car(id).price*.5+up*.3)/10)*10}
+/* ================= DÍLNY: opotřebení, opravny, pneuservisy, tuning */
+const PARTS=[{k:'mot',n:'Motor',ef:'výkon',K:.10,bad:'motor je opotřebovaný',dead:'Motor je zničený'},{k:'spo',n:'Spojka a převodovka',ef:'řazení',K:.06,bad:'spojka je opotřebovaná',dead:'Spojka je spálená'},{k:'pne',n:'Pneumatiky',ef:'přilnavost',K:.035,bad:'pneumatiky jsou sjeté',dead:'Pneumatiky jsou úplně sjeté'},{k:'kar',n:'Karoserie',ef:'aerodynamika',K:.05,bad:'karoserie je pomlácená',dead:'Karoserie je na šrot'}];
+const dmgOf=id=>(S.owned[id]&&S.owned[id].dmg)||{mot:0,spo:0,pne:0,kar:0};
+const cond=id=>{const d=dmgOf(id);return Math.round(100-Math.max(d.mot,d.spo,d.pne,d.kar))};
+const condCol=c=>c>=60?'var(--grn)':c>=30?'var(--amb)':'#ff6a5e';
+const broken=id=>{const d=dmgOf(id);return PARTS.some(x=>d[x.k]>=100)};
+function wearRace(r){const p=r.p,st=p.st,lv=S.owned[st.id];if(!lv)return'';const d=lv.dmg=Object.assign({mot:0,spo:0,pne:0,kar:0},lv.dmg);
+ const sl=r.slipN?r.slipSum/r.slipN:0,nit=st.nd?clamp((st.nd-p.nitroT)/st.nd,0,1):0,hpF=Math.min(st.hp/700,3),
+  f=(r.o.practice?.6:1)*Math.pow(clamp(r.dist/402,.5,2),.7),rnd=()=>.8+Math.random()*.4,before=cond(st.id);
+ const add={pne:(2.5+sl*20+(S.burn?2:0)+(p.tT>110?2:0))*f*rnd(),mot:(1.2+hpF*.8+nit*3+lv.turbo*.25)*f*rnd(),spo:(1.2+hpF*.6+(st.lc?.8:0))*f*rnd(),kar:(p.crash?30:(p.hits||0)*7)*rnd()};
+ for(const k in add)d[k]=Math.min(100,Math.round((d[k]+add[k])*10)/10);
+ const c=cond(st.id),worst=PARTS.reduce((a,x)=>d[x.k]>d[a.k]?x:a,PARTS[0]);
+ if(broken(st.id))return `⚠ ${worst.dead}! Auto musí do opravny (záložka Dílny).`;
+ return `Stav auta ${before} % → ${c} %${c<40?` · ${worst.bad}, zajeď do dílny`:''}`}
+function wearNote(){const sh=atShop();if(sh)return `<div class="row" style="background:rgba(255,194,61,.1);border:1px solid rgba(255,194,61,.4);border-radius:10px;padding:8px 12px;margin-bottom:10px"><span><b>Auto je v dílně ${esc(sh.n)}.</b> Závodit můžeš, až ho odvezeš zpátky.</span><button class="pri" id="toDil">Do dílny</button></div>`;
+ const c=cond(S.sel);if(broken(S.sel))return `<div class="row" style="background:rgba(255,61,46,.12);border:1px solid rgba(255,61,46,.5);border-radius:10px;padding:8px 12px;margin-bottom:10px"><span><b>Auto je rozbité.</b> S tímhle nevyjedeš, odvez ho do opravny.</span><button class="pri" id="toDil">Do opravny</button></div>`;
+ if(c<50)return `<div class="row" style="background:rgba(255,194,61,.08);border:1px solid rgba(255,194,61,.3);border-radius:10px;padding:8px 12px;margin-bottom:10px"><span>Stav auta <b style="color:${condCol(c)}">${c} %</b>, opotřebení ubírá výkon.</span><button id="toDil">Do dílny</button></div>`;return''}
+function shopsOf(C){const nm=NAMES[C.cc]||NAMES.cz,a=nm[C.t%nm.length],b=nm[(C.t*3+2)%nm.length],home=C.id===HOME,pf=Math.sqrt(C.mul);
+ return[{id:C.id+'-r',kind:'repair',n:home?'Autoopravna U Lojzy':`Servis ${a}`,area:home?'Libeň':'průmyslová zóna',km:4+C.t%5,f:pf},
+  {id:C.id+'-p',kind:'tires',n:home?'Pneuservis Vysočany':`Pneu ${C.n}`,area:home?'Vysočany':'u obchvatu',km:3+(C.t*7)%4,f:.75*pf},
+  {id:C.id+'-t',kind:'tune',n:home?'Hostivař Tuning':`${b} Speed Shop`,area:home?'Hostivař':'za městem',km:7+(C.t*3)%6,f:home?1:1.1*Math.sqrt(pf),maxL:home?5:clamp(3+Math.floor(C.t/6),3,5)}]}
+const SHOPK={repair:['Opravna','Motor, spojka a převodovka, pneumatiky i karoserie.'],tires:['Pneuservis','Nové pneumatiky levněji než v opravně.'],tune:['Tuningová dílna','Montáž dílů a lakovna.']};
+const atShop=()=>S.atShop?shopsOf(city()).find(x=>x.id===S.atShop)||(S.atShop=null):null;
+const shopVeh=()=>TRANS[Math.max(...S.fleet.filter(i=>TRANS[i].kind!=='plane'&&i<=2))];
+const shopTrip=sh=>Math.max(20,Math.round(sh.km*2*shopVeh().kmc/10)*10);
+const repCost=(id,k,sh)=>Math.round(Math.max(car(id).price,5000)*PARTS.find(x=>x.k===k).K*dmgOf(id)[k]/100*sh.f/10)*10;
+const tuneCost=(id,k,l,sh)=>Math.round(upCost(id,k,l)*sh.f/10)*10;
+function toShop(sh,dir){if(trip||(race&&race.phase!=='end'))return;const C=city();
+ if(dir==='to'){const c=shopTrip(sh);if(S.money<c)return;S.money-=c}
+ audioInit();abort();save();const v=shopVeh(),place={n:sh.n,country:C.n};
+ trip=dir==='to'?{from:C,to:place,veh:v,km:sh.km,cost:0,t:0,dur:6,shop:{id:sh.id,dir}}:{from:place,to:{n:C.n+' · dragstrip',country:C.n},veh:v,km:sh.km,cost:0,t:0,dur:5,shop:{id:sh.id,dir}};
+ $('#result').innerHTML='';show('race');if(G3)G3.startTravel(trip);else arrive();$('#stage').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function renderDilna(){const C=city(),id=S.sel,st=myStats(),d=dmgOf(id),sh=atShop(),busy=(race&&race.phase!=='end')||!!trip,base=stats(id,Object.assign({},S.owned[id],{dmg:{}})),c=cond(id);
+ const bar=x=>{const v=d[x.k],col=condCol(100-v);return `<span>${x.n}</span><i><b style="width:${clamp(100-v,2,100)}%;background:${col}"></b></i><span style="color:${col}">${Math.round(100-v)} %</span>`};
+ let h=`<div class="row"><h2 class="sect">Dílny · ${C.n}</h2><span class="sub">Odvoz: ${esc(shopVeh().n)}</span></div>
+ <div class="two"><div class="card"><div class="row"><h3>${st.name}</h3><span class="tag" style="color:${condCol(c)}">stav ${c} %</span></div>
+  <canvas class="prev" style="height:120px" data-car="${id}"></canvas><div class="st">${PARTS.map(bar).join('')}</div>
+  <p class="sub">Každý závod auto opotřebí: burnout a prokluz ničí pneumatiky, nitro a turbo motor, ostré starty spojku, náraz do svodidel karoserii.
+  Teď ztrácíš <b>${Math.round((1-st.hp/base.hp)*100)} %</b> výkonu a <b>${Math.round((1-st.grip/base.grip)*100)} %</b> přilnavosti${st.shift>base.shift+.005?`, řazení je pomalejší o ${(st.shift-base.shift).toFixed(2)} s`:''}.
+  ${broken(id)?'<b style="color:#ff6a5e">Auto je rozbité, nepojede.</b>':''}</p></div>`;
+ if(sh){const [kn]=SHOPK[sh.kind];h+=`<div class="card" style="border-color:var(--amb)"><div class="row"><h3>🔧 ${esc(sh.n)}</h3><span class="tag">${kn}</span></div><p class="sub">${C.n} · ${sh.area}. Auto stojí na zvedáku.</p>`;
+  if(sh.kind!=='tune'){const parts=PARTS.filter(x=>sh.kind==='repair'||x.k==='pne');let tot=0;
+   h+=parts.map(x=>{const v=d[x.k],cst=repCost(id,x.k,sh);tot+=v>0?cst:0;return `<div class="up"><div><b>${sh.kind==='tires'?'Nové pneumatiky':'Opravit: '+x.n.toLowerCase()}</b> <span class="sub">opotřebení ${Math.round(v)} % · ${x.ef}</span></div>
+    ${v>0?`<button data-fix="${x.k}" ${S.money<cst?'disabled':''}>${fmt(cst)}</button>`:'<b class="sub">v pořádku</b>'}</div>`}).join('');
+   if(sh.kind==='repair'&&tot)h+=`<div class="row" style="margin-top:8px"><span class="sub">Kompletní servis</span><button class="pri" id="fixAll" ${S.money<tot?'disabled':''}>Opravit vše · ${fmt(tot)}</button></div>`}
+  else{const lv=S.owned[id];h+=`<p class="sub">Tahle dílna montuje díly do stupně ${sh.maxL}.</p>`+UP.map(u=>{const l=lv[u.k],cst=l<5?tuneCost(id,u.k,l,sh):0;
+    return `<div class="up"><div><b>${u.n}</b> <span class="sub">${u.d}</span><div class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div>
+    ${l>=5?'<b class="sub">MAX</b>':l>=sh.maxL?`<span class="lock">jen do ${sh.maxL}</span>`:`<button data-tup="${u.k}" ${S.money<cst?'disabled':''}>${fmt(cst)}</button>`}</div>`}).join('')+
+   `<h3 style="font-size:20px;margin-top:14px">Lakovna <span class="tag">${fmt(PAINT_COST)}</span></h3><div class="sw">`+
+   [car(id).color,...PAINTS.filter(q=>q!==car(id).color)].map(q=>`<button data-tpaint="${q}" style="background:${q}" aria-pressed="${q===st.color}" aria-label="Barva ${q}" ${q!==st.color&&S.money<PAINT_COST?'disabled':''}></button>`).join('')+'</div>'}
+  h+=`<div class="row" style="margin-top:14px"><span class="sub">Hotovo? Naložíš auto a jedeš zpátky na dráhu.</span><button class="pri" id="shBack" ${busy?'disabled':''}>Odvézt auto zpět</button></div></div></div>`}
+ else{h+=`<div class="card"><h3>Kam s autem?</h3><p class="sub">Vyber dílnu, auto naložíš a odvezeš tam. Cena zahrnuje cestu tam i zpátky.${canTune()?' Tahač s mobilní dílnou ti tuning a lakování udělá i v garáži.':''}</p>
+  ${shopsOf(C).map(x=>{const [kn,kd]=SHOPK[x.kind],tc=shopTrip(x),need=x.kind==='repair'&&broken(id)||x.kind==='tires'&&d.pne>=50;
+   return `<div class="sp" ${need?'style="border-color:var(--amb)"':''}><div><b>${esc(x.n)}</b> <span class="tag">${kn}</span><div class="sub">${kd}${x.maxL&&x.maxL<5?` Díly do stupně ${x.maxL}.`:''} · ${x.area}, ${x.km} km${x.f>1.05?' · dražší':x.f<.9?' · levná':''}</div></div>
+   <button class="${need?'pri':''}" data-shop="${x.id}" ${busy||S.money<tc?'disabled':''}>Odvézt · ${fmt(tc)}</button></div>`}).join('')}</div></div>`}
+ $('#tab-dilna').innerHTML=h;
+ document.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>toShop(shopsOf(C).find(x=>x.id===b.dataset.shop),'to'));
+ const bk=$('#shBack');if(bk)bk.onclick=()=>toShop(sh,'back');
+ const fix=k=>{const cst=repCost(id,k,sh);if(S.money<cst||!d[k])return false;S.money-=cst;S.owned[id].dmg[k]=0;return true};
+ document.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{if(fix(b.dataset.fix)){blip(880,.08,.15);save();render()}});
+ const fa=$('#fixAll');if(fa)fa.onclick=()=>{let tot=0;for(const x of PARTS)if(d[x.k])tot+=repCost(id,x.k,sh);if(S.money<tot)return;for(const x of PARTS)fix(x.k);blip(880,.08,.15);save();render()};
+ document.querySelectorAll('[data-tup]').forEach(b=>b.onclick=()=>{const k=b.dataset.tup,lv=S.owned[id],l=lv[k],cst=tuneCost(id,k,l,sh);if(!sh||sh.kind!=='tune'||l>=sh.maxL||S.money<cst)return;S.money-=cst;lv[k]++;blip(660,.1,.15);save();render()});
+ document.querySelectorAll('[data-tpaint]').forEach(b=>b.onclick=()=>{const q=b.dataset.tpaint,lv=S.owned[id];if(q===st.color||S.money<PAINT_COST)return;S.money-=PAINT_COST;if(q===car(id).color)delete lv.paint;else lv.paint=q;save();render();refresh3D()});
+ drawPreviews()}
 let shopF='all';
 function renderShop(){if(S.city!==HOME){$('#tab-shop').innerHTML=`<h2 class="sect">Autosalon</h2><div class="card"><h3>Autosalon je doma v Praze</h3><p class="sub">Teď jsi v ${city().n}. Auta kupuješ a prodáváš jen v Praze. Cestu domů naplánuješ na mapě.</p><button class="pri" id="shMap">Mapa a cesty</button></div>`;$('#shMap').onclick=()=>show('map');return}
  const list=CARS.filter(c=>shopF==='all'||shopF==='afford'&&!S.owned[c.id]&&c.price<=S.money||shopF==='own'&&S.owned[c.id]);
@@ -609,7 +677,7 @@ function renderShop(){if(S.city!==HOME){$('#tab-shop').innerHTML=`<h2 class="sec
 /* ================= MAPA, TÝM, CESTY ================= */
 let mapPts=[],trip=null,welcome=null;
 const LBL={praha:'lt',plzen:'lb',brno:'lt',ostrava:'t',viden:'lb',bratislava:'r',budapest:'b',mnichov:'r',curych:'l',monako:'b',tokio:'lt',sanghaj:'b',vegas:'rt',miami:'rb'};
-function renderMap(){const C=city(),home=S.city===HOME,busy=(race&&race.phase!=='end')||!!trip;
+function renderMap(){const C=city(),home=S.city===HOME,busy=(race&&race.phase!=='end')||!!trip||!!S.atShop;
  if(S.mapSel===S.city||!cityById(S.mapSel))S.mapSel=null;
  const cargo=home?Object.keys(S.owned).map(id=>{const on=S.loaded.includes(id),dis=id===S.sel||!on&&S.loaded.length>=maxCap();
    return `<label class="chk"><input type="checkbox" data-load="${id}" ${on?'checked':''} ${dis?'disabled':''}><span>${car(id).name}${id===S.sel?' <span class="tag">závodní auto</span>':''}</span></label>`}).join('')
@@ -659,11 +727,13 @@ function drawMap(){const cv=$('#mapc');if(!cv)return;const w=cv.clientWidth,h=cv
   const O={l:['right',-11,0],r:['left',11,0],b:['center',0,17],rb:['left',9,13],lb:['right',-8,13],rt:['left',9,-12],lt:['right',-8,-12],t:['center',0,-13]}[dir];x.textAlign=O[0];x.fillText(lb,px+O[1],py+O[2])
   mapPts.push([C.id,px,py])}
  x.textBaseline='alphabetic'}
-function travel(id){const D=cityById(id),A=city();if(!D||D.id===A.id||trip||(race&&race.phase!=='end')||S.rep<D.rep)return;const T=tripInfo(D);if(!T.v||S.money<T.cost)return;
+function travel(id){const D=cityById(id),A=city();if(!D||D.id===A.id||trip||S.atShop||(race&&race.phase!=='end')||S.rep<D.rep)return;const T=tripInfo(D);if(!T.v||S.money<T.cost)return;
  audioInit();abort();S.money-=T.cost;S.km+=Math.round(T.km);S.mapSel=null;save();
  trip={from:A,to:D,veh:T.v,km:T.km,cost:T.cost,t:0,dur:9};$('#result').innerHTML='';show('race');
  if(G3)G3.startTravel(trip);else arrive();$('#stage').scrollIntoView({block:'nearest',behavior:'smooth'})}
-function arrive(){if(!trip)return;const T=trip;trip=null;S.city=T.to.id;fixLoaded();save();welcome={c:T.to,at:performance.now()};
+function arrive(){if(!trip)return;const T=trip;trip=null;
+ if(T.shop){S.atShop=T.shop.dir==='to'?T.shop.id:null;save();if(G3){G3.endTravel();G3.setCity(city());G3.setCars(myStats())}show(T.shop.dir==='to'?'dilna':'race');if(PAD.on)setTimeout(()=>padFocus(padDefault()),80);return}
+ S.city=T.to.id;fixLoaded();save();welcome={c:T.to,at:performance.now()};
  if(G3){G3.endTravel();G3.setCity(T.to);G3.setCars(myStats())}render()}
 function renderTeam(){const tm=S.team||{name:'',color:TEAMC[0]},slots=spSlots(),nT=Object.keys(S.troph).length;
  let h=`<h2 class="sect">Tým <span style="color:${tm.color}">${esc(tm.name)}</span></h2><div class="two">
@@ -1039,7 +1109,7 @@ function resize(){const st=$('#stage'),d=devicePixelRatio||1;HW=st.clientWidth;H
 let mapW=0;new ResizeObserver(()=>{const m=$('#mapc');if(m&&m.clientWidth!==mapW){mapW=m.clientWidth;drawMap()}}).observe(document.body);
 new ResizeObserver(resize).observe($('#stage'));
 const IN={gas:0,brk:0,l:0,r:0},GP={prev:[]};
-function startRace(o){if(trip||!S.team)return;if(o.fee){if(S.money<o.fee)return;S.money-=o.fee;save()}audioInit();lastRace=o;
+function startRace(o){if(trip||!S.team)return;if(S.atShop||broken(S.sel)){show('dilna');return}if(o.fee){if(S.money<o.fee)return;S.money-=o.fee;save()}audioInit();lastRace=o;
  const os=aiFix(stats(o.c,lvAll(o.l)),o.s),ai=mkL(os,S.dist);if(o.practice)ai.never=true;ai.laneY=LANE;ai.react=.12+(1-o.s)*.3*Math.random()+.05*Math.random();ai.target=.84+o.s*.11+(Math.random()-.5)*.05;
  const amb=tempOf(cityById(o.cityId)||city())+Math.round(Math.random()*4-2),bu=S.burn,D0=S.dist;
  race={o,p:mkP(myStats(),D0,-LANE),ai,dist:D0,opt:{auto:S.auto,tc:S.tc,stab:S.stab},phase:bu?'burn':'tree',t:0,green:bu?Infinity:2.2+Math.random()*1.3,msg:null,lit:0,inp:{thr:0,brk:0,steer:0},doneAt:0,res:null,camMsg:-9,
@@ -1084,7 +1154,7 @@ function rumble(ms,st,wk){const gp=PAD.gp;try{if(gp&&gp.vibrationActuator)gp.vib
 function toast(t,ms=4000){let d=$('#toast');if(!d){d=document.createElement('div');d.id='toast';d.setAttribute('role','status');document.body.appendChild(d)}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,ms)}
 addEventListener('gamepadconnected',e=>{toast('Ovladač připojen: '+(e.gamepad.id||'').replace(/\(.*?\)/g,'').trim().slice(0,40)+' · A potvrdit, B zpět, LB/RB záložky');$('#padhelp').classList.add('on')});
 addEventListener('gamepaddisconnected',()=>toast('Ovladač odpojen'));
-const TABS=['race','map','team','garage','shop'];
+const TABS=['race','map','team','garage','dilna','shop'];
 const padKey=el=>el?el.tagName+'|'+(el.id||'')+'|'+[...el.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+'='+a.value).join(','):'';
 const modalEl=()=>!$('#auth').hidden?$('#auth'):!$('#teamDlg').hidden?$('#teamDlg'):null;
 function padItems(){const dlg=modalEl(),root=dlg||document;
@@ -1151,7 +1221,7 @@ function update(dt){if(!race)return;const r=race,p=r.p,ai=r.ai,D=r.dist;r.t+=dt;
  if(p.popT>0)p.popT-=dt;
  if(p.launched&&!p.done&&!ended){const lt=p.t-p.react;if(lt<1.5){r.slipSum=(r.slipSum||0)+Math.max(0,p.slip);r.slipN=(r.slipN||0)+1}if(p.er>=1&&p.shiftT<=0)r.limTot=(r.limTot||0)+dt;
   if(!r.o.practice&&ai.started&&p.front>8&&!ai.done){const ld=p.front>ai.x;if(r.lead!==undefined&&ld!==r.lead&&r.t-(r.leadAt||0)>.8){say(ld?'PŘEDJÍŽDÍŠ!':'Soupeř tě předjel!',ld?'#3ddc6b':'#ff6a5e');r.leadAt=r.t;if(ld)blip(1200,.12,.15)}r.lead=ld}}
- if(p.wallHit){if(p.wallHit>2){rumble(p.crash?600:300,1,.8);say(p.crash?'HAVÁRIE!':'Náraz do svodidel!','#ff3d2e');psst(.35,900,.4);blip(70,.25,.35,'square')}p.wallHit=0}
+ if(p.wallHit){if(p.wallHit>2){p.hits=(p.hits||0)+1;rumble(p.crash?600:300,1,.8);say(p.crash?'HAVÁRIE!':'Náraz do svodidel!','#ff3d2e');psst(.35,900,.4);blip(70,.25,.35,'square')}p.wallHit=0}
  if(!ended&&p.launched&&!p.done&&!p.dq){if(p.crash){p.dq='Havárie';finish()}else if(p.Y>-.35){p.dq='Přejel jsi do soupeřova pruhu';say('DISKVALIFIKACE!','#ff3d2e');blip(220,.5,.3,'square');finish()}}
  if(!ended&&!p.launched&&r.t>r.green+10){p.dq='Nevystartoval jsi';finish()}
  if(!ended&&p.done&&(ai.done||r.o.practice||r.t-r.doneAt>25)&&r.t-r.doneAt>1.2)finish();
@@ -1179,13 +1249,13 @@ function finish(){const r=race,{p,ai,o}=r,D=r.dist;if(r.phase==='end')return;r.p
  S.money+=earn;S.rep+=rep;const net=earn-(o.fee||0),opened=CITIES.filter(c=>c.rep>repBefore&&c.rep<=S.rep).map(c=>c.n);
  let rec=false;
  if(p.done&&!p.dq){const et=p.fin-p.react,b=S.best[D];if(!b||et<b.t){S.best[D]={t:et,car:p.st.name};rec=true}}
- r.res={win,earn:net,rec};save();if(PAD.on)setTimeout(()=>padFocus($('#again')),80);if(win){rumble(350,.3,.7);blip(660,.15,.2);setTimeout(()=>blip(990,.3,.2),140)}
+ const wr=wearRace(r);r.res={win,earn:net,rec};save();if(PAD.on)setTimeout(()=>padFocus($('#again')),80);if(win){rumble(350,.3,.7);blip(660,.15,.2);setTimeout(()=>blip(990,.3,.2),140)}
  if(G3)G3.board(p.done&&!p.dq?(p.fin-p.react).toFixed(3)+'  '+Math.round(p.vx*3.6):'–',ai.done?(ai.fin-ai.react).toFixed(3)+'  '+Math.round(ai.v*3.6):'…');
  const row=(n,c,isP)=>c.done&&!(isP&&p.dq)?`<tr><td>${n}</td><td>${c.react.toFixed(3)} s</td><td>${c.t60?(c.t60-c.react).toFixed(3)+' s':'–'}</td><td>${(c.fin-c.react).toFixed(3)} s</td><td>${c.fin.toFixed(3)} s</td><td>${Math.round((isP?c.vx:c.v)*3.6)} km/h</td></tr>`
   :`<tr><td>${n}</td><td colspan="5">${isP&&p.dq?p.dq.toLowerCase():'dojíždí…'}</td></tr>`;
  const title=o.practice?(p.dq?'TRÉNINK · '+p.dq.toUpperCase():'TRÉNINK'):win?(troph?'ŠAMPION MĚSTA!':'VÝHRA!'):p.dq?(p.dq==='Havárie'?'HAVÁRIE':'DISKVALIFIKACE'):'PROHRA';
  const nx=o.league?oppsOf(city())[S.prog[S.city]||0]:null,again=o.practice?'Další trénink':o.league?(nx?(win?'Další soupeř':'Zkusit znovu'):'Na mapu, další město'):'Další rychlý závod';
- const notes=[rep?`Reputace týmu +${rep} (celkem ${S.rep})`:'',troph?`★ Trofej z ligy ${C.n} je ve vitríně!`:'',opened.length?'Otevřeno nové město: '+opened.join(', '):'',gone.length?'Skončila smlouva: '+gone.join(', '):''].filter(Boolean);
+ const notes=[rep?`Reputace týmu +${rep} (celkem ${S.rep})`:'',troph?`★ Trofej z ligy ${C.n} je ve vitríně!`:'',opened.length?'Otevřeno nové město: '+opened.join(', '):'',gone.length?'Skončila smlouva: '+gone.join(', '):'',wr].filter(Boolean);
  $('#result').innerHTML=`<div class="card res ${win?'win':'lose'}"><div class="row"><h2>${title}</h2>
   <span class="money">${net>=0?'+'+fmt(net):'−'+fmt(-net)}</span></div><div class="sub">${o.n} · ${car(o.c).name} · ${C.n} · ${D} m${p.dq?' · '+p.dq:''}${rec?' · <b style="color:var(--amb)">nový osobní rekord!</b>':''}</div>
   <div class="tres"><div class="slip">${slipHTML(r)}</div><div><canvas class="tel" id="telc" role="img" aria-label="Telemetrie jízdy"></canvas><div class="sub" style="margin-top:4px">Telemetrie: <span style="color:#ffc23d">rychlost</span> · <span style="color:#8a8f9e">soupeř</span> · <span style="color:#ff5a4e">otáčky</span> · <span style="color:#4aa3ff">prokluz</span> · čísla = převodové stupně</div></div></div>
